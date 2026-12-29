@@ -2,7 +2,7 @@ extends Resource
 class_name BattleAnimation
 
 ## Recurso reutilizable de animación de combate.
-## Contrato canónico: Docs/battle/BattleAnimationContract.md
+## Contrato canónico: docs/battle/contracts/BattleAnimationContract.md
 ##
 ## Proyectiles dirigidos: animar en +X de 0 a `authored_travel_length` (mismo valor en keys y export).
 ## Solo visualiza. El caller externo siempre hace: await battle_animation.play(...)

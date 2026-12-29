@@ -2,7 +2,7 @@ extends Object
 class_name BattleAnimationUtils
 
 ## Helpers visuales reutilizables de combate (solo presentación).
-## Contrato: Docs/battle/BattleAnimationContract.md
+## Contrato: docs/battle/contracts/BattleAnimationContract.md
 
 const DEFAULT_FLASH_STEP := 0.1
 const DEFAULT_HIT_END_PAUSE := 0.5

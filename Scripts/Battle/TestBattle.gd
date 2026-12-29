@@ -3481,7 +3481,7 @@ func _print_field_effects_integration_test_guide() -> void:
 	print(">>>   3) KO Rattata → Bulbasaur: mensajes Stealth Rock → Spikes → Toxic Spikes.")
 	print(">>>   4) KO Bulbasaur → Charizard: Spikes/Toxic NO; Stealth Rock sí (×4); faint limpio si KO.")
 	print(">>>   5) Reflejo no rompe el turno; caduca con mensaje end a los 5 turnos.")
-	print(">>>   Doc: Docs/battle/field-effects.md")
+	print(">>>   Doc: docs/battle/contracts/field-effects.md")
 
 
 func _setup_fixed_substitute_test_parties() -> void:
@@ -3540,7 +3540,7 @@ func _print_substitute_test_guide() -> void:
 
 
 func _print_volatile_integration_guide() -> void:
-	print(">>> [PBI 686] Guía integración volátiles — ver Docs/battle/temporary-states-precedence.md")
+	print(">>> [PBI 686] Guía integración volátiles — ver docs/battle/contracts/temporary-states-precedence.md")
 	if debug_rattata_extended_volatiles:
 		print(">>> Escenario extendido Rattata♂ vs Pidgey♀:")
 		print(">>>   · Mofa bloquea movimientos de estado; Atracción puede bloquear el ataque (solo un msg pre-move).")

@@ -175,11 +175,16 @@ Ningún fallo visual debe lanzar un error que aborte el turno o invalide el resu
 | `animation_name` | `String` | `"default"` | Clip del `AnimationPlayer` |
 | `blocks_visualize` | `bool` | `true` | Solo path bloqueante activo en este bloque de PBIs |
 | `fit_visual_to_anchors` | `bool` | `true` | Encaja `VisualRoot` al segmento user→target real |
+| `place_visual_on_user` | `bool` | `false` | Con `fit_visual_to_anchors` desactivado, coloca el efecto en el primer objetivo o, si se activa esta opción, en el atacante |
 | `authored_travel_length` | `float` | `200` | Unidad de viaje completo en +X local; **debe coincidir con las keys del proyectil** |
 | `user_spot_anchor` | `SpotAnchor` | `PROJECTILE_ORIGIN` | Anchor del spot para el origen |
 | `target_spot_anchor` | `SpotAnchor` | `HIT_CENTER` | Anchor del spot para el destino |
+| `target_visual_spot_anchor` | `SpotAnchor` | `FEET` | Ancla de `TargetVisualRoot`, independiente del destino del proyectil |
+| `mirror_facing` | `bool` | `true` | Permite reflejar horizontalmente el efecto local en el lado rival |
 
-`SpotAnchor`: `CENTER`, `HIT_CENTER`, `PROJECTILE_ORIGIN`, `STATUS_ICON`, `FEET`, `HEAD` (mismo set que `BattleSpot`).
+`SpotAnchor` admite `CENTER`, `HIT_CENTER`, `PROJECTILE_ORIGIN`, `STATUS_ICON`, `FEET`, `HEAD` y `BALL_GROUND`.
+
+`BattleAnimation.spot_anchor_name()` traduce `BALL_GROUND` a `BattleSpot.ANCHOR_BALL_GROUND`. El marcador `Positions/Anchors/BallGround` de `BattleSpotUI.tscn` indica dónde aterriza la Poké Ball. `BattleSpotUI.gd` ajusta su altura según el puesto. `CaptureThrowAnimation.gd` y `PokeballThrowBattleAnimation.gd` usan este punto.
 
 ---
 
@@ -192,7 +197,7 @@ Autoría en workbench (PBI 670); runtime solo instancia la `.tscn` del VFX.
 - Escena: `Scenes/Battle/animations/BattleAnimationWorkbench.tscn`
 - Réplica visual del **campo** (fondo, bases, spots mock single, `BattleAnimationLayer`).
 - **No** es escena de combate: sin controllers, menús ni lógica.
-- Spots mock incluyen `Positions/Anchors` con los mismos nombres que `BattleSpotUI`: `Center`, `HitCenter`, `ProjectileOrigin`, `StatusIcon`, `Feet`, `Head`.
+- Los dos puestos simulados incluyen `Center`, `HitCenter`, `ProjectileOrigin`, `StatusIcon`, `Feet` y `Head` en `Positions/Anchors`. Falta `BallGround` en ambos. Para comprobar el aterrizaje usa un puesto real de combate.
 - Flujo típico:
   1. Duplicar una plantilla de `Scenes/Battle/animations/templates/`.
   2. Abrir el workbench y, para previsualizar, instanciar temporalmente la escena bajo `BattleAnimationLayer` (o editar la escena de animación con el workbench como referencia de posiciones).
@@ -237,14 +242,17 @@ Desactivar `fit_visual_to_anchors` en el `.tres` para VFX que no deban estirarse
 
 ### Anchors de `BattleSpot` (PBI 671)
 
-Nombres estables: `Center`, `HitCenter`, `ProjectileOrigin`, `StatusIcon`, `Feet`, `Head`.  
-API: `get_anchor_node(name)`, `get_anchor_global_position(name)` — fallback a `Center`, o a `global_position` del spot si no hay anchors.  
-Al cargar un Pokémon (`load_active_pokemon`), `BattleSpot.refresh_visual_anchors()` recoloca esos markers según el bbox opaco del sprite (Feet abajo, Head arriba, Center/HitCenter en el cuerpo).
+Los puestos de combate ofrecen `Center`, `HitCenter`, `ProjectileOrigin`, `StatusIcon`, `Feet`, `Head` y `BallGround`.
+
+Si falta el marcador solicitado, `get_anchor_node(name)` busca `Center`. Si tampoco está disponible, `get_anchor_global_position(name)` devuelve la posición global del puesto.
+
+Al cargar un Pokémon, `BattleSpot.refresh_visual_anchors()` usa los límites opacos del sprite para situar `Feet`, `Head` y los puntos del cuerpo. `BallGround` representa el suelo del puesto y puede quedar a una altura distinta de `Feet`.
 
 Mapeo al preparar la instancia (configurable en el `.tres`):
 
 - `UserAnchor` → `user_spot_anchor` (default `ProjectileOrigin`; fallback `Center` vía API del spot)
 - `TargetAnchor` → `target_spot_anchor` (default `HitCenter`; fallback `Center`)
+- `TargetVisualRoot` → `target_visual_spot_anchor` (por defecto `Feet`). Si falta el objetivo, usa el puesto y el ancla del atacante.
 - Multi-target: se usa el **primer** target
 
 ### Hooks (mando al spot)

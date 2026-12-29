@@ -32,13 +32,60 @@ theme:
 nav:
   - Inicio: index.md
   - Primeros pasos: getting-started.md
+  - Proyecto: project/index.md
   - Arquitectura:
-      - Resumen: architecture/index.md
-      - Arranque de sesión: architecture/boot.md
-  - Combate: battle/index.md
-  - Overworld: overworld/index.md
-  - Eventos: events/index.md
+      - Responsabilidades: architecture/index.md
+      - Arranque: architecture/boot.md
+      - Datos: architecture/data.md
+      - Pantallas: architecture/ui.md
+  - Sistemas de juego:
+      - Combate:
+          - Individual y doble: battle/index.md
+          - Cálculo: battle/calculation.md
+          - Efectos: battle/effects.md
+          - Captura: battle/capture.md
+          - Ejecución: battle/execution.md
+          - Presentación: battle/presentation.md
+          - Contratos:
+              - Animaciones: battle/contracts/BattleAnimationContract.md
+              - Campo: battle/contracts/field-effects.md
+              - Estados: battle/contracts/temporary-states-precedence.md
+      - Overworld:
+          - Mapas: overworld/index.md
+          - Movimiento: overworld/movement.md
+          - Exploración: overworld/exploration.md
+      - Eventos:
+          - Páginas y comandos: events/index.md
+          - Ejecución: events/execution.md
+      - Progresión:
+          - Equipo y Pokédex: progression/index.md
+          - Guardado: progression/save.md
+      - Objetos: items/index.md
+      - Interfaz:
+          - Mensajes y PC: ui/index.md
+          - Efectos visuales: ui/visuals.md
   - Editores: editors/index.md
+  - Decisiones:
+      - Índice: decisions/index.md
+      - Presentación: decisions/gui.md
+      - Mapas: decisions/mapas.md
+      - Representaciones de Pokémon: decisions/modelo.md
+  - Estudios y propuestas:
+      - Índice: proposals/index.md
+      - Overworld 3D: proposals/overworld-3d.md
+      - Nombres y texto: proposals/text-and-names.md
+      - Exploración: proposals/exploration-effects.md
+      - Arte: proposals/art-direction.md
+      - Juego derivado: proposals/derivative.md
+  - Desarrollo:
+      - Convenciones: development/conventions.md
+      - Flujo de trabajo: development/workflow.md
+      - Pruebas: development/testing.md
+      - Mantenimiento: development/knowledge.md
+  - Azure DevOps:
+      - Organización: azure-devops/index.md
+      - Refinamiento: azure-devops/refinement.md
+      - Plantilla de PBI: azure-devops/pbi-template.md
 
 plugins:
   - search:

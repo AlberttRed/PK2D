@@ -1,48 +1,23 @@
 # Primeros pasos
 
-## Requisitos
+## Identificar el proyecto
 
-- Godot **4.7** (ver `project.godot`)
-- Python 3 + pip (solo para la documentación)
+Abrir la carpeta que contiene `project.godot`. Comparar la rama y los cambios locales con el corte documentado. La configuración declara Godot 4.7, Forward Plus, GDScript y un viewport de 512 × 384. La versión instalada y la resolución física de la ventana se comprueban aparte.
 
-## Abrir el proyecto
+1. Localizar la escena principal `Scenes/Main.tscn` y revisar las propiedades exportadas del nodo raíz. Una sobrescritura de escena prevalece sobre el valor inicial del script.
+2. Distinguir ejecutar el proyecto, ejecutar una escena aislada y recuperar una partida. Consultar [arranque](architecture/boot.md) antes de atribuir la ausencia del menú a una regresión.
+3. Revisar los autoloads y los dos [plugins de edición](editors/index.md). La presencia de un script en disco no implica que esté activo.
+4. Buscar la composición en `Scenes/`, el comportamiento en `Scripts/`, los servicios en `Services/` y los recursos de autoría en `Resources/`. Comparar rutas respetando mayúsculas.
 
-1. Abre la carpeta del repo en Godot.
-2. Escena principal: `Scenes/Main.tscn`.
-3. Plugins de editor habilitados:
-   - `addons/database_editor`
-   - `addons/event_tools`
+## Leer la documentación
 
-## Documentación local
-
-Usa un entorno virtual (recomendado en Linux modernos):
+Los Markdown de `docs/` se pueden leer directamente. Para el sitio se usa Python 3 con pip y `requirements-docs.txt`. En una instalación de desarrollo autorizada, la secuencia local en Linux es
 
 ```bash
-# Una vez: crear venv e instalar dependencias
 python3 -m venv .venv-docs
 source .venv-docs/bin/activate
-pip install -r requirements-docs.txt
-
-# Servidor con recarga en caliente
+python3 -m pip install -r requirements-docs.txt
 mkdocs serve
 ```
 
-Por defecto: [http://127.0.0.1:8000](http://127.0.0.1:8000).
-
-Para generar el sitio estático:
-
-```bash
-mkdocs build
-```
-
-La salida va a `site/` (ignorada por git). Añade `.venv-docs/` al `.gitignore` local si aún no está.
-
-## Dónde está el código relevante
-
-| Área | Ruta |
-| --- | --- |
-| Scripts de juego | `Scripts/` |
-| Escenas | `Scenes/` |
-| Recursos de datos | `Resources/` |
-| Servicios / estado | `Services/`, `Scripts/AutoLoads/` |
-| Addons de editor | `addons/` |
+El servidor local usa por defecto `http://127.0.0.1:8000`. Para generar `site/` se utiliza `mkdocs build`. Revisar exclusiones de entorno y salida antes de generar archivos. La navegación está declarada en `mkdocs.yml`. Los tres [contratos de combate](battle/index.md#contratos-tecnicos) se mantienen en `docs/battle/contracts/`.
