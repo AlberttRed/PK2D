@@ -1,45 +1,25 @@
-# Arquitectura
+# Arquitectura y responsabilidad del estado
 
-Vista de alto nivel del proyecto PK2D (Godot 4.7, GDScript, 512×384).
+La pregunta que distingue estas piezas es cuánto vive su estado. Una nueva sesión reemplaza el mundo, mientras los servicios globales siguen disponibles y los gestores de la escena principal conservan su ámbito.
 
-## Arranque de una partida
+| Ámbito | Propietario | Punto de acceso y límite |
+|---|---|---|
+| Aplicación | `CONST` | `Scripts/AutoLoads/CONST.gd` aporta constantes. Es la excepción al nombre Service entre los autoloads. |
+| Aplicación | `DatabaseService` | Índices del catálogo en `Services/DatabaseService.gd`. Consultar [representaciones](data.md) antes de mutar un recurso. |
+| Aplicación | `GameStateService` | Estado en memoria que se inicializa o hidrata por partida. La escritura a disco es [otra operación](../progression/save.md). |
+| Escena principal | `DisplayManager` y `AudioManager` | Instancias hijas de Main. Las llamadas estáticas de presentación necesitan una instancia preparada. |
+| Sesión | `GameSession` | Elige la fuente de estado y monta el coordinador. |
+| Mundo | `OverworldCoordinator` y `OverworldContext` | El coordinador registra referencias. Los consumidores reciben el contexto y usan sus accesores. |
 
-La pieza más importante para orientarse en el código:
+## Dependencias observables
 
-**[Arranque de sesión](boot.md)** — flujo `Main` → `GameSession` → `OverworldCoordinator` → sistemas del overworld.
+`Scripts/Overworld/Overworld.gd` registra World, Event, Warp, MO, TileEffect, TileMotion y WildEncounter, además de las capas Overlay y EffectsLayer cuando están disponibles. World3D pertenece al estudio de rama. Para seguir un movimiento empezar en Player, localizar `get_world_system()` y comprobar qué mundo registró el coordinador. Es una ruta explícita para resolver dependencias. El beneficio de rendimiento frente a búsquedas por grupo no se ha medido.
 
-## Árbol de escenas en runtime
+Los sufijos Service, Manager, System, Controller y UI orientan la búsqueda. Por ejemplo, el sistema de encuentros solicita combate, [DisplayManager](ui.md) abre la escena y el controlador de turno decide el orden de las acciones. Un nombre por sí solo no concede acceso global. Hay scripts auxiliares fuera de los autoloads.
 
-```text
-Main (Scenes/Main.tscn)
-├── DisplayManager          # UI global (singleton de instancia, no autoload)
-├── MainMenu
-└── GameContainer
-    └── GameSession         # Una partida (nueva o cargada)
-        └── OverworldCoordinator
-            ├── OverworldContext
-            ├── WorldSystem
-            ├── EventSystem
-            ├── WarpSystem
-            ├── MOSystem
-            ├── TileEffectSystem
-            ├── TileMotionSystem
-            └── WildEncounterSystem
-```
+Para depurar una referencia inválida tras cambiar de partida comprobar primero si el consumidor retuvo un nodo del contexto anterior. Seguir el [ciclo de arranque](boot.md) y la [activación de mapas](../overworld/index.md) antes de añadir otro propietario.
 
-`DisplayManager` vive bajo `Main` y se expone como `DisplayManager.instance`. Los combates se lanzan con `DisplayManager.start_battle(...)`.
-
-## Autoloads
-
-Definidos en `project.godot`:
-
-| Autoload | Script | Rol |
-| --- | --- | --- |
-| `CONST` | `Scripts/AutoLoads/CONST.gd` | Constantes globales |
-| `GameStateService` | `Services/GameStateService.gd` | Estado de partida en memoria (mapa, posición, flags, party, save/load) |
-| `DatabaseService` | `Services/DatabaseService.gd` | Índice de Resources (Pokémon, movimientos, ítems, etc.) |
-
-## Mapa de `Scripts/`
+## Ubicación del código
 
 ```text
 Scripts/
@@ -51,12 +31,11 @@ Scripts/
   Runtime/       # Piezas de ejecución compartidas
   Services/      # Servicios de script (además de Services/ raíz)
   UI/            # Interfaces de usuario
-  Audio/         # Lógica de audio
   Enums/         # Enumeraciones compartidas
   Tools/         # Utilidades / migraciones
 ```
 
-## Flujo conceptual
+## Flujo entre componentes
 
 ```mermaid
 flowchart TB
@@ -73,10 +52,3 @@ flowchart TB
   DB[(DatabaseService)] -.-> WS
   DB -.-> Battle
 ```
-
-## Próximos temas
-
-- Detalle de [Overworld](../overworld/index.md) (`OverworldContext`, grids, warps)
-- [Eventos](../events/index.md) y cola de `EventSystem`
-- [Combate](../battle/index.md) desde `DisplayManager.start_battle`
-- Contrato `DatabaseService` ↔ Resources en `Resources/Data/`

@@ -4,7 +4,7 @@ class_name BattleAnimationHooks
 ## Puente no visual entre AnimationPlayer (Call Method) y BattleSpot.
 ## Los efectos viven en el spot / BattleAnimationUtils; este nodo solo reenvía tras bind().
 ## Ej.: call_on_target("play_hit_animation") | call_on_target("flash", [1, 0.05, 0.0])
-## Contrato: Docs/battle/BattleAnimationContract.md
+## Contrato: docs/battle/contracts/BattleAnimationContract.md
 
 var user_spot: BattleSpot = null
 var target_spots: Array[BattleSpot] = []
